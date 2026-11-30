@@ -74,9 +74,18 @@ test.describe('start screen', () => {
     const operator = arithmetic![2];
     const right = Number(arithmetic![3]);
     const answer = operator === '+' ? left + right : left - right;
+    const directionKeys: Record<string, string> = {
+      NORR: 'ArrowUp',
+      SÖDER: 'ArrowDown',
+      ÖSTER: 'ArrowRight',
+      VÄSTER: 'ArrowLeft',
+    };
+    const directionKey = directionKeys[directionLabel!];
+    expect(directionKey).toBeTruthy();
 
-    await page.locator('.answer-input').fill(String(answer));
-    await page.getByRole('button', { name: directionLabel!, exact: true }).click();
+    const answerInput = page.locator('.answer-input');
+    await answerInput.fill(String(answer));
+    await answerInput.press(directionKey!);
 
     await expect(page.locator('#attempts-value')).toHaveText('1');
     await expect(page.locator('#score-value')).toHaveText('10');
@@ -154,5 +163,122 @@ test.describe('start screen', () => {
     await expect(page.locator('.modal-box--timeup')).toHaveCount(0);
     await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
     await expect(page.locator('#maze-container canvas')).toHaveCount(0);
+  });
+
+  test('reaches the goal and opens the victory screen', async ({ page }) => {
+    await page.locator('.config-group').nth(0).getByRole('button', { name: /5×5/ }).click();
+    await page.locator('.config-group').nth(1).getByRole('button', { name: 'Enkel' }).click();
+    await page.getByRole('button', { name: 'Starta spelet' }).click();
+    await expect(page.locator('.question-row').first()).toBeVisible({ timeout: 20_000 });
+
+    const reverseDirection: Record<string, string> = {
+      NORR: 'SÖDER',
+      SÖDER: 'NORR',
+      ÖSTER: 'VÄSTER',
+      VÄSTER: 'ÖSTER',
+    };
+    const arrowKey: Record<string, string> = {
+      NORR: 'ArrowUp',
+      SÖDER: 'ArrowDown',
+      ÖSTER: 'ArrowRight',
+      VÄSTER: 'ArrowLeft',
+    };
+    const frames: Array<{ key: string; enteredFrom: string | null; tried: Set<string> }> = [];
+
+    const readQuestions = async () => {
+      const rows = await page.locator('.question-row').allTextContents();
+      return new Map(
+        rows.map((row) => {
+          const separator = row.indexOf(':');
+          return [row.slice(0, separator).trim(), row.slice(separator + 1).trim()];
+        }),
+      );
+    };
+    const stateKey = async () => [...(await readQuestions())].sort().join('|');
+    const submitAnswer = async (direction: string, expression: string) => {
+      const match = expression.match(/(\d+)\s*(mod|[+\-×÷^])\s*(\d+)/);
+      expect(match, `Unsupported question: ${expression}`).toBeTruthy();
+
+      const left = Number(match![1]);
+      const operator = match![2];
+      const right = Number(match![3]);
+      const answer = (() => {
+        switch (operator) {
+          case '+':
+            return left + right;
+          case '-':
+            return left - right;
+          case '×':
+            return left * right;
+          case '÷':
+            return left / right;
+          case 'mod':
+            return left % right;
+          case '^':
+            return left ** right;
+          default:
+            throw new Error(`Unsupported operator: ${operator}`);
+        }
+      })();
+
+      const input = page.locator('.answer-input');
+      await input.fill(String(answer));
+      await input.press(arrowKey[direction]);
+    };
+
+    const firstState = await stateKey();
+    frames.push({ key: firstState, enteredFrom: null, tried: new Set() });
+    let victoryOpened = false;
+
+    for (let step = 0; step < 100; step++) {
+      const finishButton = page.locator('.btn-finish');
+      if (await finishButton.isVisible()) {
+        await finishButton.click();
+        victoryOpened = true;
+        break;
+      }
+
+      const frame = frames[frames.length - 1];
+      const questions = await readQuestions();
+      const nextDirection = [...questions.keys()].find((direction) => !frame.tried.has(direction));
+
+      if (!nextDirection) {
+        if (!frame.enteredFrom) break;
+        const backDirection = reverseDirection[frame.enteredFrom];
+        const backQuestion = questions.get(backDirection);
+        expect(backQuestion, `Missing backtrack direction ${backDirection}`).toBeTruthy();
+        await submitAnswer(backDirection, backQuestion!);
+        await expect.poll(stateKey, { timeout: 5_000 }).not.toBe(frame.key);
+        frames.pop();
+        continue;
+      }
+
+      frame.tried.add(nextDirection);
+      const question = questions.get(nextDirection);
+      expect(question, `Missing question for ${nextDirection}`).toBeTruthy();
+      await submitAnswer(nextDirection, question!);
+      await expect
+        .poll(async () => (await finishButton.isVisible()) || (await stateKey()) !== frame.key, {
+          timeout: 5_000,
+        })
+        .toBe(true);
+
+      if (await finishButton.isVisible()) continue;
+
+      const nextState = await stateKey();
+      const visitedFrame = frames.findIndex((visited) => visited.key === nextState);
+      if (visitedFrame >= 0) {
+        frames.splice(visitedFrame + 1);
+      } else {
+        frames.push({
+          key: nextState,
+          enteredFrom: nextDirection,
+          tried: new Set([reverseDirection[nextDirection]]),
+        });
+      }
+    }
+
+    expect(victoryOpened).toBe(true);
+    await expect(page.locator('.modal-box--victory')).toBeVisible();
   });
 });

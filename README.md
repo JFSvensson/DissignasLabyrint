@@ -86,7 +86,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-The browser tests start the development server and verify start-screen workflows, game loading, a correct answer/move, both time-up choices, and offline reload from the service worker cache.
+The browser tests start the development server and verify start-screen workflows, keyboard gameplay, victory, both time-up choices, and offline reload from the service worker cache.
 
 ### Audit production dependencies
 
@@ -153,7 +153,7 @@ src/
 scripts/
   smoke-test.mjs          # Dependency-free production artifact smoke-test
 tests/                    # Jest test suite (312 tests)
-  e2e/                    # Playwright browser smoke-tests (8 tests)
+  e2e/                    # Playwright browser smoke-tests (9 tests)
 playwright.config.ts      # Playwright dev-server configuration
 public/
   index.html              # PWA-enabled HTML shell
