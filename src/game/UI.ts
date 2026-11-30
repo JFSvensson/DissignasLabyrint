@@ -23,7 +23,7 @@ export class GameUI {
     containerId: string,
     onAnswer: (answer: number, direction: Direction) => void,
     soundManager?: IAudioService,
-    document: Document = globalThis.document
+    document: Document = globalThis.document,
   ) {
     this.soundManager = soundManager || null;
     this.document = document;
@@ -37,7 +37,7 @@ export class GameUI {
     this.topBar = this.document.createElement('div');
     this.topBar.className = 'top-bar';
     this.container.appendChild(this.topBar);
-    
+
     // Score display
     const scoreDisplay = this.document.createElement('div');
     scoreDisplay.id = 'score-display';
@@ -80,9 +80,18 @@ export class GameUI {
     // Keyboard navigation: arrow keys and WASD to trigger direction buttons
     this.answerInput.addEventListener('keydown', (e) => {
       const keyMap: Record<string, Direction> = {
-        ArrowUp: 'NORTH', ArrowDown: 'SOUTH', ArrowLeft: 'WEST', ArrowRight: 'EAST',
-        w: 'NORTH', s: 'SOUTH', a: 'WEST', d: 'EAST',
-        W: 'NORTH', S: 'SOUTH', A: 'WEST', D: 'EAST',
+        ArrowUp: 'NORTH',
+        ArrowDown: 'SOUTH',
+        ArrowLeft: 'WEST',
+        ArrowRight: 'EAST',
+        w: 'NORTH',
+        s: 'SOUTH',
+        a: 'WEST',
+        d: 'EAST',
+        W: 'NORTH',
+        S: 'SOUTH',
+        A: 'WEST',
+        D: 'EAST',
       };
       const direction = keyMap[e.key];
       if (direction) {
@@ -102,14 +111,19 @@ export class GameUI {
     buttonContainer.setAttribute('role', 'group');
     buttonContainer.setAttribute('aria-label', i18n.t('ui.aria.directionButtons'));
     buttonContainer.className = 'direction-grid';
-    
+
     // Skapa riktningsknappar
     this.directionButtons = new Map();
-    const directions: { name: Direction; cssDir: string; symbol: string; translationKey: string }[] = [
+    const directions: {
+      name: Direction;
+      cssDir: string;
+      symbol: string;
+      translationKey: string;
+    }[] = [
       { name: 'NORTH', cssDir: 'north', symbol: '⬆️', translationKey: 'ui.directions.north' },
       { name: 'EAST', cssDir: 'east', symbol: '➡️', translationKey: 'ui.directions.east' },
       { name: 'WEST', cssDir: 'west', symbol: '⬅️', translationKey: 'ui.directions.west' },
-      { name: 'SOUTH', cssDir: 'south', symbol: '⬇️', translationKey: 'ui.directions.south' }
+      { name: 'SOUTH', cssDir: 'south', symbol: '⬇️', translationKey: 'ui.directions.south' },
     ];
 
     directions.forEach(({ name, cssDir, symbol, translationKey }) => {
@@ -122,9 +136,9 @@ export class GameUI {
       button.onclick = () => {
         const answer = parseInt(this.answerInput.value);
         if (!isNaN(answer)) {
-          onAnswer(answer, name);
+          this.showMessage('');
           this.answerInput.value = '';
-          this.showMessage('');  // Rensa eventuellt meddelande
+          onAnswer(answer, name);
         } else {
           this.showMessage(i18n.t('ui.validation.invalidNumber'));
         }
@@ -185,7 +199,9 @@ export class GameUI {
     this.messageDisplay.style.transform = 'scale(1.15)';
     this.messageDisplay.style.transition = 'color 0.2s ease, transform 0.15s ease';
     requestAnimationFrame(() => {
-      setTimeout(() => { this.messageDisplay.style.transform = 'scale(1)'; }, 150);
+      setTimeout(() => {
+        this.messageDisplay.style.transform = 'scale(1)';
+      }, 150);
     });
   }
 
@@ -198,15 +214,18 @@ export class GameUI {
     if (streakValue) streakValue.textContent = streak.toString();
   }
 
-  public updateQuestions(questions: Array<{ direction: Direction, question: string }>): void {
+  public updateQuestions(questions: Array<{ direction: Direction; question: string }>): void {
     // Uppdatera frågedisplayen
     this.questionDisplay.innerHTML = questions
-      .map(q => `<div class="question-row">${this.getDirectionLabel(q.direction)}: ${q.question}</div>`)
+      .map(
+        (q) =>
+          `<div class="question-row">${this.getDirectionLabel(q.direction)}: ${q.question}</div>`,
+      )
       .join('');
 
     // Visa/dölj knappar baserat på tillgängliga riktningar
     this.directionButtons.forEach((button, direction) => {
-      const hasQuestion = questions.some(q => q.direction === direction);
+      const hasQuestion = questions.some((q) => q.direction === direction);
       button.style.display = hasQuestion ? 'block' : 'none';
     });
 
@@ -216,10 +235,10 @@ export class GameUI {
 
   private getDirectionButton(direction: Direction): string {
     const directionIcons = {
-      'NORTH': '⬆️',
-      'SOUTH': '⬇️',
-      'EAST': '➡️',
-      'WEST': '⬅️'
+      NORTH: '⬆️',
+      SOUTH: '⬇️',
+      EAST: '➡️',
+      WEST: '⬅️',
     };
     return directionIcons[direction] || '?';
   }
@@ -229,7 +248,7 @@ export class GameUI {
       NORTH: 'ui.directions.north',
       SOUTH: 'ui.directions.south',
       EAST: 'ui.directions.east',
-      WEST: 'ui.directions.west'
+      WEST: 'ui.directions.west',
     };
 
     const key = directionKeys[direction];
@@ -247,7 +266,7 @@ export class GameUI {
     container.appendChild(label);
 
     const locales = i18n.getSupportedLocales();
-    locales.forEach(locale => {
+    locales.forEach((locale) => {
       const translationKey = LOCALE_NAMES[locale] || `ui.language.${locale}`;
       const button = this.document.createElement('button');
       button.textContent = i18n.t(translationKey);
@@ -269,7 +288,9 @@ export class GameUI {
 
     const button = this.document.createElement('button');
     const update = () => {
-      button.textContent = sm.isEnabled() ? '🔊 ' + i18n.t('ui.sound.on') : '🔇 ' + i18n.t('ui.sound.off');
+      button.textContent = sm.isEnabled()
+        ? '🔊 ' + i18n.t('ui.sound.on')
+        : '🔇 ' + i18n.t('ui.sound.off');
     };
     update();
     button.className = 'btn btn-ghost';
@@ -287,7 +308,9 @@ export class GameUI {
 
     const button = this.document.createElement('button');
     const update = () => {
-      button.textContent = sm.isMusicPlaying() ? '🎵 ' + i18n.t('ui.music.on') : '🎵 ' + i18n.t('ui.music.off');
+      button.textContent = sm.isMusicPlaying()
+        ? '🎵 ' + i18n.t('ui.music.on')
+        : '🎵 ' + i18n.t('ui.music.off');
     };
     update();
     button.className = 'btn btn-ghost';
@@ -302,7 +325,7 @@ export class GameUI {
   private updateTranslations(): void {
     // Update all elements with translation keys
     const elementsWithTranslations = this.container.querySelectorAll('[data-translation-key]');
-    elementsWithTranslations.forEach(element => {
+    elementsWithTranslations.forEach((element) => {
       const key = element.getAttribute('data-translation-key');
       if (key) {
         if (element.tagName === 'BUTTON' && element instanceof HTMLButtonElement) {
@@ -368,7 +391,12 @@ export class GameUI {
     fill.style.width = `${percentage}%`;
 
     // Color coding
-    fill.classList.remove('exploration-fill--low', 'exploration-fill--mid', 'exploration-fill--high', 'exploration-fill--full');
+    fill.classList.remove(
+      'exploration-fill--low',
+      'exploration-fill--mid',
+      'exploration-fill--high',
+      'exploration-fill--full',
+    );
     if (percentage >= 100) fill.classList.add('exploration-fill--full');
     else if (percentage >= 67) fill.classList.add('exploration-fill--high');
     else if (percentage >= 33) fill.classList.add('exploration-fill--mid');
@@ -399,7 +427,31 @@ export class GameUI {
     }
   }
 
-  public showVictoryScreen(score: number, attempts: number, accuracy: number, bestStreak: number, onPlayAgain: () => void, timeRemaining?: number, onNextLevel?: () => void, isNewHighScore?: boolean, explorationPercentage?: number, explorationBonus?: number, starCount?: number): void {
-    showVictoryOverlay({ score, attempts, accuracy, bestStreak, onPlayAgain, timeRemaining, onNextLevel, isNewHighScore, explorationPercentage, explorationBonus, starCount });
+  public showVictoryScreen(
+    score: number,
+    attempts: number,
+    accuracy: number,
+    bestStreak: number,
+    onPlayAgain: () => void,
+    timeRemaining?: number,
+    onNextLevel?: () => void,
+    isNewHighScore?: boolean,
+    explorationPercentage?: number,
+    explorationBonus?: number,
+    starCount?: number,
+  ): void {
+    showVictoryOverlay({
+      score,
+      attempts,
+      accuracy,
+      bestStreak,
+      onPlayAgain,
+      timeRemaining,
+      onNextLevel,
+      isNewHighScore,
+      explorationPercentage,
+      explorationBonus,
+      starCount,
+    });
   }
 }

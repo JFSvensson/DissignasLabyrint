@@ -93,13 +93,14 @@ describe('GameUI', () => {
     it('should have direction buttons hidden by default', () => {
       createUI();
       const buttons = uiContainer.querySelectorAll('button');
-      const directionButtons = Array.from(buttons).filter(b =>
-        b.textContent?.includes('NORR') ||
-        b.textContent?.includes('SÖDER') ||
-        b.textContent?.includes('ÖSTER') ||
-        b.textContent?.includes('VÄSTER')
+      const directionButtons = Array.from(buttons).filter(
+        (b) =>
+          b.textContent?.includes('NORR') ||
+          b.textContent?.includes('SÖDER') ||
+          b.textContent?.includes('ÖSTER') ||
+          b.textContent?.includes('VÄSTER'),
       );
-      directionButtons.forEach(button => {
+      directionButtons.forEach((button) => {
         expect(button.className).toContain('btn-direction');
       });
     });
@@ -132,9 +133,9 @@ describe('GameUI', () => {
       ]);
 
       const buttons = uiContainer.querySelectorAll('button');
-      const northBtn = Array.from(buttons).find(b => b.textContent?.includes('NORR'));
-      const eastBtn = Array.from(buttons).find(b => b.textContent?.includes('ÖSTER'));
-      const southBtn = Array.from(buttons).find(b => b.textContent?.includes('SÖDER'));
+      const northBtn = Array.from(buttons).find((b) => b.textContent?.includes('NORR'));
+      const eastBtn = Array.from(buttons).find((b) => b.textContent?.includes('ÖSTER'));
+      const southBtn = Array.from(buttons).find((b) => b.textContent?.includes('SÖDER'));
 
       expect(northBtn?.style.display).toBe('block');
       expect(eastBtn?.style.display).toBe('block');
@@ -143,9 +144,7 @@ describe('GameUI', () => {
 
     it('should display question text', () => {
       const ui = createUI();
-      ui.updateQuestions([
-        { direction: 'NORTH', question: '3 + 4' },
-      ]);
+      ui.updateQuestions([{ direction: 'NORTH', question: '3 + 4' }]);
       expect(uiContainer.textContent).toContain('3 + 4');
     });
   });
@@ -158,8 +157,9 @@ describe('GameUI', () => {
       const input = uiContainer.querySelector('input[type="number"]') as HTMLInputElement;
       input.value = '7';
 
-      const northBtn = Array.from(uiContainer.querySelectorAll('button'))
-        .find(b => b.textContent?.includes('NORR'));
+      const northBtn = Array.from(uiContainer.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('NORR'),
+      );
       northBtn?.click();
 
       expect(onAnswer).toHaveBeenCalledWith(7, 'NORTH');
@@ -172,8 +172,9 @@ describe('GameUI', () => {
       const input = uiContainer.querySelector('input[type="number"]') as HTMLInputElement;
       input.value = '';
 
-      const northBtn = Array.from(uiContainer.querySelectorAll('button'))
-        .find(b => b.textContent?.includes('NORR'));
+      const northBtn = Array.from(uiContainer.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('NORR'),
+      );
       northBtn?.click();
 
       expect(onAnswer).not.toHaveBeenCalled();
@@ -187,11 +188,26 @@ describe('GameUI', () => {
       const input = uiContainer.querySelector('input[type="number"]') as HTMLInputElement;
       input.value = '7';
 
-      const northBtn = Array.from(uiContainer.querySelectorAll('button'))
-        .find(b => b.textContent?.includes('NORR'));
+      const northBtn = Array.from(uiContainer.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('NORR'),
+      );
       northBtn?.click();
 
       expect(input.value).toBe('');
+    });
+
+    it('should preserve feedback produced by the answer callback', () => {
+      const ui = createUI();
+      onAnswer.mockImplementation(() => ui.showFeedback('Fel svar!', 'error'));
+      ui.updateQuestions([{ direction: 'NORTH', question: '3 + 4' }]);
+
+      const input = uiContainer.querySelector('input[type="number"]') as HTMLInputElement;
+      input.value = '8';
+      Array.from(uiContainer.querySelectorAll('button'))
+        .find((button) => button.textContent?.includes('NORR'))
+        ?.click();
+
+      expect(uiContainer.querySelector('.message-display')?.textContent).toBe('Fel svar!');
     });
   });
 
@@ -227,13 +243,19 @@ describe('GameUI', () => {
 
       ui.updateExploration(2, 10, 20);
       expect(uiContainer.querySelector('.exploration-label')?.textContent).toContain('2/10');
-      expect(uiContainer.querySelector('.exploration-fill')?.className).toContain('exploration-fill--low');
+      expect(uiContainer.querySelector('.exploration-fill')?.className).toContain(
+        'exploration-fill--low',
+      );
 
       ui.updateExploration(8, 10, 80);
-      expect(uiContainer.querySelector('.exploration-fill')?.className).toContain('exploration-fill--high');
+      expect(uiContainer.querySelector('.exploration-fill')?.className).toContain(
+        'exploration-fill--high',
+      );
 
       ui.updateExploration(10, 10, 100);
-      expect(uiContainer.querySelector('.exploration-fill')?.className).toContain('exploration-fill--full');
+      expect(uiContainer.querySelector('.exploration-fill')?.className).toContain(
+        'exploration-fill--full',
+      );
     });
 
     it('should show and hide the finish button', () => {
@@ -271,8 +293,9 @@ describe('GameUI', () => {
       const onPlayAgain = jest.fn();
       ui.showVictoryScreen(100, 20, 85, 5, onPlayAgain);
 
-      const playAgainBtn = Array.from(document.body.querySelectorAll('button'))
-        .find(b => b.textContent?.includes('Spela igen'));
+      const playAgainBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Spela igen'),
+      );
       expect(playAgainBtn).toBeDefined();
       playAgainBtn?.click();
 
@@ -291,8 +314,9 @@ describe('GameUI', () => {
       const sm = new SoundManager();
       createUI(sm);
 
-      const soundBtn = Array.from(uiContainer.querySelectorAll('button'))
-        .find(b => b.textContent?.includes('Ljud'));
+      const soundBtn = Array.from(uiContainer.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Ljud'),
+      );
       expect(sm.isEnabled()).toBe(true);
 
       soundBtn?.click();
@@ -354,8 +378,9 @@ describe('GameUI', () => {
       const ui = createUI();
       const onNextLevel = jest.fn();
       ui.showVictoryScreen(100, 20, 85, 5, jest.fn(), undefined, onNextLevel);
-      const nextBtn = Array.from(document.body.querySelectorAll('button'))
-        .find(b => b.textContent?.includes('Nästa nivå'));
+      const nextBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Nästa nivå'),
+      );
       expect(nextBtn).toBeDefined();
     });
 
@@ -363,8 +388,9 @@ describe('GameUI', () => {
       const ui = createUI();
       const onNextLevel = jest.fn();
       ui.showVictoryScreen(100, 20, 85, 5, jest.fn(), undefined, onNextLevel);
-      const nextBtn = Array.from(document.body.querySelectorAll('button'))
-        .find(b => b.textContent?.includes('Nästa nivå'));
+      const nextBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Nästa nivå'),
+      );
       nextBtn?.click();
       expect(onNextLevel).toHaveBeenCalledTimes(1);
     });
@@ -372,8 +398,9 @@ describe('GameUI', () => {
     it('should not show next level button without onNextLevel', () => {
       const ui = createUI();
       ui.showVictoryScreen(100, 20, 85, 5, jest.fn());
-      const nextBtn = Array.from(document.body.querySelectorAll('button'))
-        .find(b => b.textContent?.includes('Nästa nivå'));
+      const nextBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes('Nästa nivå'),
+      );
       expect(nextBtn).toBeUndefined();
     });
   });

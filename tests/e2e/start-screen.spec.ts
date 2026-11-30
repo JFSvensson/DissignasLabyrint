@@ -138,6 +138,40 @@ test.describe('start screen', () => {
     await expect(page.locator('.exploration-label')).toContainText('2/');
   });
 
+  test('shows wrong-answer feedback and resets the player to the start', async ({ page }) => {
+    await page.locator('.config-group').nth(0).getByRole('button', { name: /5×5/ }).click();
+    await page.locator('.config-group').nth(1).getByRole('button', { name: 'Enkel' }).click();
+    await page.getByRole('button', { name: 'Starta spelet' }).click();
+
+    const rows = page.locator('.question-row');
+    await expect(rows.first()).toBeVisible({ timeout: 20_000 });
+    const initialQuestions = (await rows.allTextContents()).sort();
+    const questionText = initialQuestions[0];
+    const directionLabel = questionText.match(/^([^:]+):/)?.[1]?.trim();
+    const arithmetic = questionText.match(/(-?\d+)\s*([+-])\s*(-?\d+)/);
+    expect(directionLabel).toBeTruthy();
+    expect(arithmetic).toBeTruthy();
+
+    const left = Number(arithmetic![1]);
+    const right = Number(arithmetic![3]);
+    const correctAnswer = arithmetic![2] === '+' ? left + right : left - right;
+    const wasdKeys: Record<string, string> = {
+      NORR: 'w',
+      SÖDER: 's',
+      ÖSTER: 'd',
+      VÄSTER: 'a',
+    };
+
+    const answerInput = page.locator('.answer-input');
+    await answerInput.fill(String(correctAnswer + 1));
+    await answerInput.press(wasdKeys[directionLabel!]!);
+
+    await expect(page.locator('.message-display')).toContainText('Fel svar!');
+    await expect(page.locator('#attempts-value')).toHaveText('1');
+    await expect(page.locator('#score-value')).toHaveText('0');
+    await expect.poll(async () => (await rows.allTextContents()).sort()).toEqual(initialQuestions);
+  });
+
   test('shows time-up and restarts the session when retry is selected', async ({ page }) => {
     await page.addInitScript(() => {
       const nativeSetInterval = window.setInterval.bind(window);
