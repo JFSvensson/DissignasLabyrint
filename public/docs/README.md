@@ -73,4 +73,4 @@ npm run smoke
 npm run e2e
 ```
 
-Jest-sviten innehåller 312 tester och Playwright-sviten innehåller 9 browser smoke-tests, inklusive tangentbordsstyrt spel, segerflöde, båda time-up-valen och offline-reload från service worker-cache.
+Jest-sviten innehåller 312 tester och Playwright-sviten innehåller 9 browser smoke-tests, inklusive tangentbordsstyrt spel, nivåprogression med persistent highscore, båda time-up-valen och offline-reload från service worker-cache.

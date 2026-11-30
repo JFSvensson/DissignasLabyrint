@@ -165,10 +165,11 @@ test.describe('start screen', () => {
     await expect(page.locator('#maze-container canvas')).toHaveCount(0);
   });
 
-  test('reaches the goal and opens the victory screen', async ({ page }) => {
-    await page.locator('.config-group').nth(0).getByRole('button', { name: /5×5/ }).click();
-    await page.locator('.config-group').nth(1).getByRole('button', { name: 'Enkel' }).click();
-    await page.getByRole('button', { name: 'Starta spelet' }).click();
+  test('wins a level, advances, and persists the result in the highscore table', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: /Nivåläge/ }).click();
+    await expect(page.locator('.level-display')).toContainText('Nivå 1');
     await expect(page.locator('.question-row').first()).toBeVisible({ timeout: 20_000 });
 
     const reverseDirection: Record<string, string> = {
@@ -280,5 +281,16 @@ test.describe('start screen', () => {
 
     expect(victoryOpened).toBe(true);
     await expect(page.locator('.modal-box--victory')).toBeVisible();
+    await expect(page.locator('.modal-box--victory .stat-lg')).toContainText('Poäng:');
+
+    await page.locator('.btn-next-level').click();
+    await expect(page.locator('.level-display')).toContainText('Nivå 2', { timeout: 15_000 });
+    await expect(page.locator('#maze-container canvas')).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
+    await page.locator('.btn-link--gold').click();
+    await expect(page.locator('.highscore-table tr')).toHaveCount(2);
+    await expect(page.locator('.summary-section')).toContainText('Vinster: 1');
   });
 });
