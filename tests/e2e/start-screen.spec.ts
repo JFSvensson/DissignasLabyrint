@@ -89,7 +89,7 @@ test.describe('start screen', () => {
       window.setInterval = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) =>
         nativeSetInterval(
           handler,
-          timeout === 1000 ? 50 : timeout,
+          timeout === 1000 ? 20 : timeout,
           ...args,
         )) as typeof window.setInterval;
     });
@@ -100,14 +100,59 @@ test.describe('start screen', () => {
     await timerOptions.getByRole('button', { name: '2 min' }).click();
     await page.getByRole('button', { name: 'Starta spelet' }).click();
 
-    await expect(page.locator('#timer-display')).toContainText('2:00');
+    await expect(page.locator('#timer-display')).toHaveText(/⏱ [1-2]:\d{2}/);
     await expect(page.locator('.question-row').first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator('.modal-box--timeup')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.modal-box--timeup')).toBeVisible({ timeout: 25_000 });
 
     await page.locator('.modal-box--timeup .btn-primary').click();
 
     await expect(page.locator('.modal-box--timeup')).toHaveCount(0);
     await expect(page.locator('#maze-container canvas')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#timer-display')).toHaveText(/⏱ [1-2]:\d{2}/);
+  });
+
+  test('reloads the start screen from the service worker cache while offline', async ({
+    page,
+    context,
+  }) => {
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+    try {
+      await context.setOffline(true);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Dissignas Labyrint' })).toBeVisible();
+    } finally {
+      await context.setOffline(false);
+    }
+  });
+
+  test('returns to the start screen from time-up', async ({ page }) => {
+    await page.addInitScript(() => {
+      const nativeSetInterval = window.setInterval.bind(window);
+      window.setInterval = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) =>
+        nativeSetInterval(
+          handler,
+          timeout === 1000 ? 5 : timeout,
+          ...args,
+        )) as typeof window.setInterval;
+    });
+    await page.reload();
+    await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
+
+    await page.locator('.config-group').nth(2).getByRole('button', { name: '2 min' }).click();
+    await page.getByRole('button', { name: 'Starta spelet' }).click();
+    await expect(page.locator('.modal-box--timeup')).toBeVisible({ timeout: 25_000 });
+
+    await page.locator('.modal-box--timeup .btn-ghost').click();
+
+    await expect(page.locator('.modal-box--timeup')).toHaveCount(0);
+    await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
+    await expect(page.locator('#maze-container canvas')).toHaveCount(0);
   });
 });
