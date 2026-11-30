@@ -55,4 +55,31 @@ test.describe('start screen', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('answers a visible question and records the attempt', async ({ page }) => {
+    await page.locator('.config-group').nth(0).getByRole('button', { name: /5×5/ }).click();
+    await page.locator('.config-group').nth(1).getByRole('button', { name: 'Enkel' }).click();
+    await page.getByRole('button', { name: 'Starta spelet' }).click();
+
+    const firstQuestion = page.locator('.question-row').first();
+    await expect(firstQuestion).toBeVisible({ timeout: 20_000 });
+
+    const questionText = await firstQuestion.textContent();
+    const directionLabel = questionText?.match(/^([^:]+):/)?.[1]?.trim();
+    const arithmetic = questionText?.match(/(-?\d+)\s*([+-])\s*(-?\d+)/);
+    expect(directionLabel).toBeTruthy();
+    expect(arithmetic).toBeTruthy();
+
+    const left = Number(arithmetic![1]);
+    const operator = arithmetic![2];
+    const right = Number(arithmetic![3]);
+    const answer = operator === '+' ? left + right : left - right;
+
+    await page.locator('.answer-input').fill(String(answer));
+    await page.getByRole('button', { name: directionLabel!, exact: true }).click();
+
+    await expect(page.locator('#attempts-value')).toHaveText('1');
+    await expect(page.locator('#score-value')).toHaveText('10');
+    await expect(page.locator('.exploration-label')).toContainText('2/');
+  });
 });

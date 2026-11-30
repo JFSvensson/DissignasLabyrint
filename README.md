@@ -86,7 +86,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-The browser tests start the development server and verify the start-screen workflows.
+The browser tests start the development server and verify start-screen workflows, game loading, and a correct answer that moves the player.
 
 ### Audit production dependencies
 
@@ -153,7 +153,7 @@ src/
 scripts/
   smoke-test.mjs          # Dependency-free production artifact smoke-test
 tests/                    # Jest test suite (312 tests)
-  e2e/                    # Playwright browser smoke-tests (4 tests)
+  e2e/                    # Playwright browser smoke-tests (5 tests)
 playwright.config.ts      # Playwright dev-server configuration
 public/
   index.html              # PWA-enabled HTML shell

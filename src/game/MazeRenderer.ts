@@ -1,9 +1,9 @@
-import { 
-  Scene, 
-  PerspectiveCamera, 
-  WebGLRenderer, 
-  Mesh, 
-  BoxGeometry, 
+import {
+  Scene,
+  PerspectiveCamera,
+  WebGLRenderer,
+  Mesh,
+  BoxGeometry,
   MeshStandardMaterial,
   MeshBasicMaterial,
   AmbientLight,
@@ -13,7 +13,7 @@ import {
   Vector3,
   Group,
 } from 'three';
-import { FontLoader } from 'three/examples/jsm/loaders/FontLoader';
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js';
 import { MazeLogic } from './MazeLogic';
 import { MazeQuestion } from './types';
 import { MAZE_COLORS, MAZE_VISUAL } from './constants';
@@ -33,7 +33,7 @@ export class MazeRenderer {
   private static disposeMesh(mesh: Mesh): void {
     mesh.geometry.dispose();
     if (Array.isArray(mesh.material)) {
-      mesh.material.forEach(m => m.dispose());
+      mesh.material.forEach((m) => m.dispose());
     } else {
       mesh.material.dispose();
     }
@@ -54,28 +54,35 @@ export class MazeRenderer {
   private theme: MazeTheme;
   private disposed = false;
 
-  constructor(containerId: string, mazeLayout: number[][], mazeLogic: MazeLogic, theme?: MazeTheme) {
+  constructor(
+    containerId: string,
+    mazeLayout: number[][],
+    mazeLogic: MazeLogic,
+    theme?: MazeTheme,
+  ) {
     this.theme = theme ?? THEMES[0];
     this.scene = new Scene();
     this.powerUpVisuals = new PowerUpVisualManager(this.scene);
     this.particles = new ParticleSystem(this.scene);
-    
+
     // Beräkna aspect ratio baserat på container-storlek
     const container = document.getElementById(containerId);
-    const aspect = container ? container.clientWidth / container.clientHeight : window.innerWidth / window.innerHeight;
+    const aspect = container
+      ? container.clientWidth / container.clientHeight
+      : window.innerWidth / window.innerHeight;
     this.camera = new PerspectiveCamera(50, aspect, 0.1, 1000);
-    
+
     this.renderer = new WebGLRenderer({ antialias: true });
     this.renderer.shadowMap.enabled = true;
     this.renderer.setSize(
-        container ? container.clientWidth : window.innerWidth,
-        container ? container.clientHeight : window.innerHeight
+      container ? container.clientWidth : window.innerWidth,
+      container ? container.clientHeight : window.innerHeight,
     );
-    
+
     // Lägg till event listener för window resize
     this.resizeHandler = () => this.handleResize();
     window.addEventListener('resize', this.resizeHandler);
-    
+
     container?.appendChild(this.renderer.domElement);
 
     // Fog for depth
@@ -101,7 +108,7 @@ export class MazeRenderer {
     this.scene.add(this.mazeLogic.getPlayer().getMesh());
 
     this.maze = new Group();
-    this.maze.rotation.y = Math.PI / 2;  // Rotera 90 grader moturs
+    this.maze.rotation.y = Math.PI / 2; // Rotera 90 grader moturs
     this.scene.add(this.maze);
 
     // Lyssna på händelser från MazeLogic
@@ -124,19 +131,20 @@ export class MazeRenderer {
   private async loadFont(): Promise<void> {
     return new Promise((resolve) => {
       const loader = new FontLoader();
-      loader.load('https://threejs.org/examples/fonts/helvetiker_regular.typeface.json', 
-        (font) => {
-          this.font = font;
-          resolve();
-        }
-      );
+      loader.load('https://threejs.org/examples/fonts/helvetiker_regular.typeface.json', (font) => {
+        this.font = font;
+        resolve();
+      });
     });
   }
 
   private initMaze(mazeLayout: number[][]): void {
     // Procedural brick texture for walls
-    const brickTexture = TextureFactory.createBrickTexture(this.theme.wallColor, this.theme.wallGrout);
-    const wallMaterial = new MeshStandardMaterial({ 
+    const brickTexture = TextureFactory.createBrickTexture(
+      this.theme.wallColor,
+      this.theme.wallGrout,
+    );
+    const wallMaterial = new MeshStandardMaterial({
       map: brickTexture,
       roughness: 0.7,
       metalness: 0.1,
@@ -151,10 +159,13 @@ export class MazeRenderer {
     });
 
     // Procedural tiled floor texture
-    const floorTexture = TextureFactory.createFloorTexture(this.theme.floorColor1, this.theme.floorColor2);
+    const floorTexture = TextureFactory.createFloorTexture(
+      this.theme.floorColor1,
+      this.theme.floorColor2,
+    );
     floorTexture.repeat.set(mazeLayout.length / 2, mazeLayout[0].length / 2);
     const floorGeometry = new BoxGeometry(mazeLayout.length, 0.1, mazeLayout[0].length);
-    const floorMaterial = new MeshStandardMaterial({ 
+    const floorMaterial = new MeshStandardMaterial({
       map: floorTexture,
       roughness: 0.9,
       metalness: 0.0,
@@ -162,9 +173,9 @@ export class MazeRenderer {
     const floor = new Mesh(floorGeometry, floorMaterial);
     floor.receiveShadow = true;
     floor.position.set(
-      mazeLayout.length/2 - 0.5, 
+      mazeLayout.length / 2 - 0.5,
       MAZE_VISUAL.FLOOR_Y,
-      mazeLayout[0].length/2 - 0.5
+      mazeLayout[0].length / 2 - 0.5,
     );
     this.scene.add(floor);
 
@@ -190,7 +201,7 @@ export class MazeRenderer {
     // Goal marker (golden)
     const goalPos = this.mazeLogic.getGoalPosition();
     const goalGeometry = new BoxGeometry(0.8, MAZE_VISUAL.GOAL_HEIGHT, 0.8);
-    const goalMaterial = new MeshStandardMaterial({ 
+    const goalMaterial = new MeshStandardMaterial({
       color: MAZE_COLORS.GOAL,
       roughness: 0.3,
       metalness: 0.6,
@@ -201,18 +212,17 @@ export class MazeRenderer {
     goalMarker.position.set(goalPos.x, MAZE_VISUAL.GOAL_HEIGHT / 2, goalPos.z);
     this.scene.add(goalMarker);
 
-    
     // X-axelns markeringar
     for (let x = 0; x < mazeLayout.length; x++) {
       const gridLine = new Mesh(
         new BoxGeometry(0.02, 0.1, mazeLayout[0].length),
-        new MeshBasicMaterial({ 
+        new MeshBasicMaterial({
           color: MAZE_COLORS.GRID_LINE,
           transparent: true,
           opacity: MAZE_VISUAL.GRID_LINE_OPACITY,
-        })
+        }),
       );
-      gridLine.position.set(x, 0.05, mazeLayout[0].length/2 - 0.5);
+      gridLine.position.set(x, 0.05, mazeLayout[0].length / 2 - 0.5);
       this.scene.add(gridLine);
     }
 
@@ -220,26 +230,27 @@ export class MazeRenderer {
     for (let z = 0; z < mazeLayout[0].length; z++) {
       const gridLine = new Mesh(
         new BoxGeometry(mazeLayout.length, 0.1, 0.02),
-        new MeshBasicMaterial({ 
+        new MeshBasicMaterial({
           color: MAZE_COLORS.GRID_LINE,
           transparent: true,
           opacity: MAZE_VISUAL.GRID_LINE_OPACITY,
-        })
+        }),
       );
-      gridLine.position.set(mazeLayout.length/2 - 0.5, 0.05, z);
+      gridLine.position.set(mazeLayout.length / 2 - 0.5, 0.05, z);
       this.scene.add(gridLine);
     }
   }
 
   private initQuestionText(): void {
     const loader = new FontLoader();
-    loader.load('https://threejs.org/examples/fonts/helvetiker_regular.typeface.json', 
+    loader.load(
+      'https://threejs.org/examples/fonts/helvetiker_regular.typeface.json',
       (font) => {
         this.font = font;
         this.mazeLogic.updateAvailableDirections();
       },
       undefined,
-      undefined
+      undefined,
     );
   }
 
@@ -320,13 +331,13 @@ export class MazeRenderer {
     this.powerUpVisuals.dispose();
     this.particles.dispose();
 
-    this.powerUpLights.forEach(light => {
+    this.powerUpLights.forEach((light) => {
       this.scene.remove(light);
       light.dispose();
     });
     this.powerUpLights.clear();
 
-    this.visitedCells.forEach(mesh => {
+    this.visitedCells.forEach((mesh) => {
       this.scene.remove(mesh);
       MazeRenderer.disposeMesh(mesh);
     });
@@ -374,7 +385,7 @@ export class MazeRenderer {
       timeBonus: 0x00ff88,
       scoreMultiplier: 0xffaa00,
     };
-    powerUps.forEach(pu => {
+    powerUps.forEach((pu) => {
       const light = new PointLight(lightColors[pu.type] ?? 0xffffff, 0.8, 3);
       light.position.set(pu.position.x, 0.8, pu.position.z);
       this.scene.add(light);
@@ -404,13 +415,13 @@ export class MazeRenderer {
   private handleResize(): void {
     const container = document.getElementById('maze-container');
     if (container) {
-        const width = container.clientWidth;
-        const height = container.clientHeight;
-        
-        this.camera.aspect = width / height;
-        this.camera.updateProjectionMatrix();
-        
-        this.renderer.setSize(width, height);
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      this.camera.aspect = width / height;
+      this.camera.updateProjectionMatrix();
+
+      this.renderer.setSize(width, height);
     }
   }
 }
