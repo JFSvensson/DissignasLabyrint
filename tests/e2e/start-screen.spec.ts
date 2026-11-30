@@ -28,6 +28,17 @@ test.describe('start screen', () => {
     );
   });
 
+  test('switches the start screen language and persists the selection', async ({ page }) => {
+    await page.getByRole('button', { name: 'English' }).click();
+
+    await expect(page.getByRole('heading', { name: "Dissigna's Labyrinth" })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
+    await expect(page.locator('.btn-lang--active')).toHaveText('English');
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('preferredLanguage')))
+      .toBe('en');
+  });
+
   test('opens and closes the tutorial', async ({ page }) => {
     await page.getByRole('button', { name: /Hur man spelar|How to play/ }).click();
     await expect(page.locator('.overlay-backdrop--modal')).toBeVisible();
@@ -282,6 +293,22 @@ test.describe('start screen', () => {
     expect(victoryOpened).toBe(true);
     await expect(page.locator('.modal-box--victory')).toBeVisible();
     await expect(page.locator('.modal-box--victory .stat-lg')).toContainText('Poäng:');
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (data: { title?: string; text?: string }) => {
+          document.documentElement.dataset.sharedTitle = data.title ?? '';
+          document.documentElement.dataset.sharedText = data.text ?? '';
+        },
+      });
+    });
+    await page.locator('.btn-share').click();
+    await expect(page.locator('html')).toHaveAttribute('data-shared-title', 'Dissignas Labyrint');
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-shared-text',
+      /Poäng: \d+ \| Träffsäkerhet: \d+%/,
+    );
 
     await page.locator('.btn-next-level').click();
     await expect(page.locator('.level-display')).toContainText('Nivå 2', { timeout: 15_000 });
