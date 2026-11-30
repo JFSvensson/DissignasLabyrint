@@ -28,6 +28,41 @@ test.describe('start screen', () => {
     );
   });
 
+  test('renders the start screen and game controls without mobile overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
+
+    const hasHorizontalOverflow = () =>
+      page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(await hasHorizontalOverflow()).toBe(false);
+
+    await page.locator('.config-group').nth(0).getByRole('button', { name: /5×5/ }).click();
+    await page.locator('.config-group').nth(1).getByRole('button', { name: 'Enkel' }).click();
+    await page.getByRole('button', { name: 'Starta spelet' }).click();
+    await expect(page.locator('#maze-container canvas')).toBeVisible({ timeout: 15_000 });
+    const firstQuestion = page.locator('.question-row').first();
+    await expect(firstQuestion).toBeVisible({ timeout: 20_000 });
+
+    expect(await hasHorizontalOverflow()).toBe(false);
+    await expect(page.getByRole('group', { name: 'Riktningsknappar' })).toBeVisible();
+
+    const questionText = await firstQuestion.textContent();
+    const directionLabel = questionText?.match(/^([^:]+):/)?.[1]?.trim();
+    const arithmetic = questionText?.match(/(-?\d+)\s*([+-])\s*(-?\d+)/);
+    expect(directionLabel).toBeTruthy();
+    expect(arithmetic).toBeTruthy();
+
+    const left = Number(arithmetic![1]);
+    const right = Number(arithmetic![3]);
+    const answer = arithmetic![2] === '+' ? left + right : left - right;
+    await page.locator('.answer-input').fill(String(answer));
+    await page.getByRole('button', { name: directionLabel!, exact: true }).tap();
+
+    await expect(page.locator('#score-value')).toHaveText('10');
+    await expect(page.locator('.exploration-label')).toContainText('2/');
+  });
+
   test('switches the start screen language and persists the selection', async ({ page }) => {
     await page.getByRole('button', { name: 'English' }).click();
 

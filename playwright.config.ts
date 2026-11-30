@@ -12,6 +12,7 @@ export default defineConfig({
     reducedMotion: 'reduce',
     trace: 'on-first-retry',
     ...devices['Desktop Chrome'],
+    hasTouch: true,
   },
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 8081',
