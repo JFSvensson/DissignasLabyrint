@@ -5,6 +5,8 @@ const distDirectory = resolve('dist');
 const requiredFiles = [
   'index.html',
   'main.bundle.js',
+  'vendor.bundle.js',
+  'game-session.bundle.js',
   'css/game.css',
   'manifest.json',
   'sw.js',
@@ -37,6 +39,12 @@ if (!manifest.name || !manifest.start_url) {
 const serviceWorker = readFileSync(join(distDirectory, 'sw.js'), 'utf8');
 if (!serviceWorker.includes('CACHE_NAME')) {
   throw new Error('Service worker does not define a cache');
+}
+
+for (const asset of ['main.bundle.js', 'vendor.bundle.js', 'game-session.bundle.js']) {
+  if (!serviceWorker.includes(`/${asset}`)) {
+    throw new Error(`Service worker does not precache ${asset}`);
+  }
 }
 
 console.log(`Production smoke check passed: ${requiredFiles.length} assets verified.`);

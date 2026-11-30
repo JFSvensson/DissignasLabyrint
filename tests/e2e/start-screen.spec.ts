@@ -216,6 +216,12 @@ test.describe('start screen', () => {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Dissignas Labyrint' })).toBeVisible();
+
+      await page.locator('.config-group').nth(0).getByRole('button', { name: /5×5/ }).click();
+      await page.locator('.config-group').nth(1).getByRole('button', { name: 'Enkel' }).click();
+      await page.getByRole('button', { name: 'Starta spelet' }).click();
+      await expect(page.locator('#maze-container canvas')).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('.question-row').first()).toBeVisible({ timeout: 15_000 });
     } finally {
       await context.setOffline(false);
     }

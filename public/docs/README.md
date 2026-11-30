@@ -10,7 +10,7 @@
 - `GameSession.dispose()` avslutar timer, UI-listeners, renderer och fördröjda callbacks vid restart, menybyte och nivåbyte.
 - `StatsManager`, `GameTimer`, `TranslationService` och `GameUI` har små injicerbara browser-gränser för storage, timers, environment och DOM-testning.
 - `MazeLogic` använder typsäkra subscribe/unsubscribe-metoder för riktningsevent.
-- Produktionsartefakter verifieras av `npm run smoke`; interaktiva startskärmsflöden verifieras av `npm run e2e`.
+- Produktionsartefakter verifieras av `npm run smoke`; interaktiva startskärms- och offline-spelflöden verifieras av `npm run e2e`.
 
 ## Klassstruktur
 
@@ -73,4 +73,4 @@ npm run smoke
 npm run e2e
 ```
 
-Jest-sviten innehåller 313 tester och Playwright-sviten innehåller 12 browser smoke-tests, inklusive mobil layout/touch, språkbyte, fel-svar/reset, tangentbordsstyrt spel, delning av resultat, nivåprogression med persistent highscore, båda time-up-valen och offline-reload från service worker-cache.
+Jest-sviten innehåller 313 tester och Playwright-sviten innehåller 12 browser smoke-tests, inklusive mobil layout/touch, språkbyte, fel-svar/reset, tangentbordsstyrt spel, delning av resultat, nivåprogression med persistent highscore, båda time-up-valen och offline-spelstart från precachade chunks.

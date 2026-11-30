@@ -70,7 +70,9 @@ async function startGame(config: GameConfig, level?: number): Promise<void> {
   clearContainers();
 
   const generation = sessionGeneration;
-  const { GameSession } = await import('./game/GameSession');
+  const { GameSession } = await import(
+    /* webpackChunkName: "game-session" */ './game/GameSession'
+  );
   if (generation !== sessionGeneration) return;
 
   activeSession = new GameSession(

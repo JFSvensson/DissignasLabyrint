@@ -1,7 +1,10 @@
-const CACHE_NAME = 'dissignas-labyrint-v3';
+const CACHE_NAME = 'dissignas-labyrint-v4';
 const ASSETS = [
   '/',
   '/index.html',
+  '/main.bundle.js',
+  '/vendor.bundle.js',
+  '/game-session.bundle.js',
   '/css/game.css',
   '/manifest.json',
   '/icons/icon-192.svg',

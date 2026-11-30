@@ -86,7 +86,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-The browser tests start the development server and verify language selection, desktop keyboard and mobile touch gameplay, wrong-answer reset, responsive layout, result sharing, level progression with persistent high scores, both time-up choices, and offline reload from the service worker cache.
+The browser tests start the development server and verify language selection, desktop keyboard and mobile touch gameplay, wrong-answer reset, responsive layout, result sharing, level progression with persistent high scores, both time-up choices, and offline game startup from the service worker cache.
 
 ### Audit production dependencies
 
