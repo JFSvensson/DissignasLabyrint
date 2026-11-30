@@ -73,4 +73,4 @@ npm run smoke
 npm run e2e
 ```
 
-Jest-sviten innehåller 312 tester och Playwright-sviten innehåller 5 browser smoke-tests, inklusive ett korrekt svar som verifierar poäng och förflyttning.
+Jest-sviten innehåller 312 tester och Playwright-sviten innehåller 6 browser smoke-tests, inklusive korrekt svar/förflyttning och time-up med retry.

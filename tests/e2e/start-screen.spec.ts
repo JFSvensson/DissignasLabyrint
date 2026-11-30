@@ -82,4 +82,32 @@ test.describe('start screen', () => {
     await expect(page.locator('#score-value')).toHaveText('10');
     await expect(page.locator('.exploration-label')).toContainText('2/');
   });
+
+  test('shows time-up and restarts the session when retry is selected', async ({ page }) => {
+    await page.addInitScript(() => {
+      const nativeSetInterval = window.setInterval.bind(window);
+      window.setInterval = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) =>
+        nativeSetInterval(
+          handler,
+          timeout === 1000 ? 50 : timeout,
+          ...args,
+        )) as typeof window.setInterval;
+    });
+    await page.reload();
+    await expect(page.locator('.overlay-backdrop--start')).toBeVisible();
+
+    const timerOptions = page.locator('.config-group').nth(2);
+    await timerOptions.getByRole('button', { name: '2 min' }).click();
+    await page.getByRole('button', { name: 'Starta spelet' }).click();
+
+    await expect(page.locator('#timer-display')).toContainText('2:00');
+    await expect(page.locator('.question-row').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.modal-box--timeup')).toBeVisible({ timeout: 15_000 });
+
+    await page.locator('.modal-box--timeup .btn-primary').click();
+
+    await expect(page.locator('.modal-box--timeup')).toHaveCount(0);
+    await expect(page.locator('#maze-container canvas')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#timer-display')).toHaveText(/⏱ [1-2]:\d{2}/);
+  });
 });
